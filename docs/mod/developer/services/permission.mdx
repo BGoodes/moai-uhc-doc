@@ -4,13 +4,43 @@ sidebar_position: 8
 
 # Permission Service
 
-Le `PermissionService` gère les deux rôles spéciaux d'une partie, **host** et **spectateur**, en s'appuyant sur le
+Le `PermissionService` gère les trois rôles spéciaux d'une partie, **host**, **co-host** et **spectateur**, en s'appuyant sur le
 système de permissions de Hytale. Chaque rôle est un groupe de permissions auquel on ajoute ou retire des joueurs.
 
 | Rôle       | Groupe          | Permissions                                         |
 | ---------- | --------------- | --------------------------------------------------- |
 | Host       | `uhc:Host`      | Définies dans `config.json` (`Host.Permissions`).    |
+| Co-host    | `uhc:CoHost`    | Définies dans `config.json` (`CoHost.Permissions`).  |
 | Spectateur | `uhc:Spectator` | Définies dans `config.json` (`Spectator.Permissions`). |
+
+```java
+PermissionService permissionService = UHC.get().getPermissionService();
+
+permissionService.canHost(uuid);                // le joueur a-t-il le droit de devenir host ?
+permissionService.hasHost();                    // un host est-il défini ?
+permissionService.isHost(uuid);                 // ce joueur est-il le host ?
+permissionService.setHost(uuid);                // définit le host (remplace l'ancien)
+permissionService.removeHost();                 // retire le host
+
+permissionService.canManageCoHosts(uuid);       // le joueur peut-il gérer les co-hosts ?
+permissionService.isCoHost(uuid);               // ce joueur est-il co-host ?
+permissionService.getCoHosts();                 // copie des co-hosts (UUID et pseudo)
+permissionService.addCoHost(uuid, username);    // false s'il est déjà host ou co-host
+permissionService.removeCoHost(uuid);           // false s'il n'était pas co-host
+
+permissionService.addSpectator(uuid);           // ajoute le rôle spectateur
+permissionService.removeSpectator(uuid);        // retire le rôle spectateur
+permissionService.resetRoles(uuid);             // retire les rôles qui ne sont plus valables
+```
+
+## Host et co-hosts
+
+Il n'y a qu'un seul host, mais il peut y avoir plusieurs co-hosts. Un co-host qui devient host perd son rôle de
+co-host. Par défaut, un co-host peut configurer la partie (`uhc.host.config`) et envoyer des annonces
+(`uhc.host.broadcast`).
+
+`resetRoles()` est appelé à chaque connexion : le host et les co-hosts gardent leur rôle, le rôle spectateur est
+retiré.
 
 Côté administrateur, les permissions et les rôles spécifiques à l'UHC sont décrits dans la page
 [Permissions](../../server-admin/permissions.mdx).

@@ -1,0 +1,97 @@
+---
+sidebar_position: 12
+---
+
+# Scenario Service
+
+Le `ScenarioService` garde la liste des scénarios chargés, dit lesquels sont actifs et empêche d'activer des scénarios
+incompatibles entre eux.
+
+```java
+ScenarioService scenarioService = UHC.get().getScenarioService();
+
+scenarioService.register(scenario);          // enregistre un scénario (fait automatiquement par UHCScenario)
+scenarioService.getScenario("timebomb");     // récupère un scénario par son id, ou null
+scenarioService.getScenarios();              // copie de la liste des scénarios
+scenarioService.getEnabledScenarios();       // seulement les scénarios actifs
+scenarioService.findConflict(scenario);      // un scénario actif incompatible, ou null
+```
+
+## Écrire un scénario
+
+Un scénario est un plugin Hytale qui étend `UHCScenario` au lieu de `JavaPlugin`. Il déclare le core en dépendance
+dans son `manifest.json`.
+
+```java
+public class MyScenario extends UHCScenario {
+
+    public static final String SCENARIO_ID = "myscenario";
+
+    private final MyScenarioConfig config = new MyScenarioConfig();
+
+    public MyScenario(JavaPluginInit init) {
+        super(init, SCENARIO_ID);
+    }
+
+    @Override
+    protected void setupScenario() {
+        getEntityStoreRegistry().registerSystem(new MyScenarioSystem(this));
+    }
+
+    @Override
+    public @NotNull MyScenarioConfig getConfig() {
+        return config;
+    }
+
+    @Override
+    public @NotNull Set<String> getIncompatibilities() {
+        return Set.of(); // ids des scénarios incompatibles
+    }
+}
+```
+
+La méthode `setup()` est `final` : elle enregistre la config du scénario, puis le scénario
+lui-même et appel ensuite la méthode `setupScenario()`. Enregistrez vos systèmes et vos listeners dans `setupScenario()`.
+
+:::warning
+
+Les systèmes et les listeners sont enregistrés même quand le scénario est désactivé. Vérifiez `isEnabled()` avant
+d'appliquer votre logique.
+
+:::
+
+## Configuration
+
+La config d'un scénario étend `ScenarioConfig`, qui fournit déjà l'option `Enabled` (désactivée par défaut). Ajoutez
+vos propres options comme dans n'importe quelle [config](./config.mdx#configuration).
+
+```java
+public class MyScenarioConfig extends ScenarioConfig {
+
+    public final IntOption delay = add(new IntOption("Delay", 30, 0, 600));
+}
+```
+
+## Nom et description
+
+Les textes affichés aux joueurs viennent du fichier de langue du scénario, par exemple
+`Server/Languages/en-US/scenario/myscenario.lang` :
+
+```
+name = My Scenario
+description = What my scenario does.
+
+option.Delay = Delay
+```
+
+Le `manifest.json` doit contenir `"IncludesAssetPack": true`.
+
+## Incompatibilités
+
+Il suffit qu'un des deux scénarios déclare l'autre dans `getIncompatibilities()`.
+
+- Activer un scénario incompatible avec un scénario déjà actif est refusé.
+- Si deux scénarios incompatibles sont actifs au chargement, le dernier enregistré est désactivé et un avertissement
+  est envoyé au serveur.
+
+Quand un scénario est activé ou désactivé, un évènement`ScenarioToggledEvent` est émis.

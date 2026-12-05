@@ -24,8 +24,7 @@ Le mod est découpé en deux parties.
 - **Les extensions** sont d'autres plugins Hytale qui dépendent du core et s'y accrochent pour changer ou ajouter du
   comportement : un mode de jeu, un scénario, un module.
 
-Une extension n'a, pour le moment, pas de point d'entrée particulier à implémenter. C'est un plugin Hytale classique qui déclare le core
-comme dépendance dans son `manifest.json` : 
+Toute extension est un plugin Hytale qui déclare le core comme dépendance dans son `manifest.json` :
 
 ```json
 {
@@ -35,23 +34,19 @@ comme dépendance dans son `manifest.json` :
 }
 ```
 
+Une fois le core chargé, l'extension accède à tout le mod grâce au singleton `UHC.get()`.
+
+Les **scénarios** ont un point d'entrée dédié : la classe `UHCScenario` (voir
+[ScenarioService](./services/scenario.mdx)).
+
+Un **mode de jeu** est pour le moment un plugin classique (`JavaPlugin`) qui s'accroche au core dans son `setup()` :
+
+
 :::warning
 
-Cette partie est amenée à changer, il y aura surement un point d'entrée pour déclarer les extensions.
+Cette partie est amenée à changer, il y aura sûrement un point d'entrée pour les autres types d'extensions.
 
 :::
-
-Une fois le core chargé, l'extension accède à tout le mod depuis son `setup()` grâce au singleton `UHC.get()` :
-
-```java
-@Override
-protected void setup() {
-    UHC.get().getConfigService().registerConfig("example", new ExampleConfig());
-    UHC.get().getStateService().replaceGameState(PlayingState.STATE_ID, new ExamplePlayingState());
-}
-```
-
-Le projet `example-uhc` du dépôt est une extension minimale qui sert de référence.
 
 ## Comment lire cette documentation
 

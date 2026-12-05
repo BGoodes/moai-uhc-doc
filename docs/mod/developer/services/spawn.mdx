@@ -14,23 +14,26 @@ spawnService.spawn(playerRef, world, location);           // téléporte le joue
 spawnService.spawnRandom(playerRef, world, radius);       // trouve une position et y téléporte le joueur (async)
 spawnService.spawnTeams(world, teams, radius, together);  // trouve une position pour chaque équipe et téléporte (async)
 spawnService.findLocation(world, playerRef, radius);      // trouve une position à la surface (async)
+spawnService.getRadius();                                 // rayon de spawn courant
 ```
+
+## Rayon de spawn
+
+La position est tirée au hasard dans un carré centré sur l'origine, de demi-côté `radius`. `getRadius()` retourne le
+plus petit entre l'option `SpawnRadius` (500 par défaut) et le rayon de la [bordure](./world.mdx#worldborder-service).
+Avec un rayon de `0`, les joueurs apparaissent au centre du monde.
+
+Si la position tombe dans un fluide (comme l'eau ou la lave), le service en tire une autre, jusqu'à `SpawnMaxAttempts` fois (`config.json`).
+Si aucune position sèche n'est trouvée, le joueur apparaît à la surface du fluide. Pour un rayon inférieur à 10, une
+seule tentative est faite.
 
 ## Dans le core
 
-`PlayingState.spawnParticipants()` est le seul appelant du service. Il fait apparaître toutes les équipes au lancement
-de la partie, selon deux options de la [configuration](./config.mdx) :
+Le service est utilisé à deux endroits, avec le rayon donné par `getRadius()` :
 
-| Option             | Effet                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `SpawnCenter`      | Si actif, le rayon vaut `0` : tout le monde apparaît au point de spawn du lobby.          |
-| `TeamSpawnTogether` | Si actif, les membres d'une équipe apparaissent ensemble (valeur de `together`).         |
-
-Sinon, le rayon est celui de la bordure de départ (`BorderStartRadius`).
-
-Pour changer la façon dont les joueurs apparaissent dans votre mode de jeu, vous pouvez surcharger
-`spawnParticipants()` dans une classe qui étend `PlayingState` (voir [StateService](./state.mdx)), ou simplement
-écouter `ParticipantSpawnEvent`.
+- `PlayingState.spawnParticipants()` fait apparaître toutes les équipes au lancement de la partie. L'option
+  `TeamSpawnTogether` de la [configuration](./config.mdx) donne la valeur de `together`.
+- `ReviveListener` fait réapparaître un joueur réanimé.
 
 :::tip
 
