@@ -2,32 +2,61 @@
 sidebar_position: 2
 ---
 
-# Permissions
+# Permissions et rôles
 
-Cette page liste les permissions utilisées par le mod UHC. Elles vous permettent de choisir qui peut héberger
-une partie, ce que le host a le droit de faire et quels outils sont réservés à l'administration du serveur.
+Cette page liste les permissions et les rôles utilisés par le mod UHC. Elles vous permettent de choisir qui peut héberger
+une partie, ce que le host et les co-hosts ont le droit de faire et quels outils sont réservés à l'administration du
+serveur.
 
 ## Liste des permissions
 
-| Permission               | Ce qu'elle permet                       |
-| ------------------------ | --------------------------------------- |
-| `uhc.game.host`          | Devenir host d'une partie.              |
-| `uhc.host.start`         | Lancer la partie.                       |
-| `uhc.host.config`        | Modifier les réglages de la partie.     |
+| Permission           | Ce qu'elle permet                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `uhc.game.host`      | Devenir host d'une partie.                                                             |
+| `uhc.host.broadcast` | Envoyer des annonces à tous les joueurs.                                               |
+| `uhc.host.config`    | Ouvrir le menu de configuration de la partie.                                          |
+| `uhc.host.cohost`    | Ajouter et retirer des co-hosts.                                                       |
+| `uhc.host.start`     | Lancer la partie.                                                                      |
+| `uhc.host.revive`    | Réanimer un joueur éliminé.                                                            |
+| `uhc.host.kit`       | Donner l'inventaire de départ aux joueurs.                                             |
 
-## Groupes de permission
+`uhc.game.host` est la seule permission à donner pour qu'un joueur puisse devenir host. Attribuez-la aux membres pouvant
+héberger librement des parties. Les autres permissions sont données automatiquement par les rôles ci-dessous.
+
+## Rôles
+
+Chaque rôle correspond à un groupe de permissions, dont le contenu est défini dans le fichier de configuration serveur
+du mod (`config.json`).
+
+| Rôle       | Groupe          | Clé dans `config.json`  |
+| ---------- | --------------- | ----------------------- |
+| Host       | `uhc:Host`      | `Host.Permissions`      |
+| Co-host    | `uhc:CoHost`    | `CoHost.Permissions`    |
+| Spectateur | `uhc:Spectator` | `Spectator.Permissions` |
+
+:::warning
+
+Le mod ne crée ces groupes que s'ils n'existent pas encore. Modifier `config.json` après leur création ne met pas à jour
+un groupe existant.
+
+:::
 
 ### Host
 
-Le host de la partie est le joueur qui a utilisé la commande `/uhc host claim`. Il rentre alors dans le groupe de permission `uhc:host`.
-Les permissions de ce groupe sont modifiables dans le fichier de configuration serveur du mod. Par défaut il peut modifier les réglages
-de la partie, lancer la partie et à accès diverses permissions pour gérer les joueurs.
+Le host de la partie est le joueur qui a utilisé la commande `/uhc host claim`. Il n'y en a qu'un seul à la fois. Tant
+qu'une partie n'a pas de host, seuls les joueurs ayant la permission `uhc.game.host` peuvent se connecter.
 
-`uhc.game.host` est la seule permission à donner pour qu'un joueur puisse devenir host. Attribuez-la aux membres pouvant héberger librement
-des parties. Les autres permissions sont réservées aux administrateurs du serveur.
+Par défaut, le host a toutes les permissions `uhc.host.*` ainsi que diverses commandes Hytale pour gérer les joueurs et
+le serveur (voir [Commandes](../../hosting/commands.mdx)).
+
+### Co-host
+
+Un co-host aide le host à gérer la partie. Il est choisi depuis le menu de configuration (`/uhc host config`), dans
+l'onglet des co-hosts. Il peut y en avoir plusieurs.
+
+Un co-host peut configurer la partie (`uhc.host.config`) et envoyer des annonces (`uhc.host.broadcast`).
 
 ### Spectateur
 
-Un spectateur est un joueur qui n'est pas participant à la partie. Il peut se connecter au serveur mais sera contraint au 
-mode spectateur de Hytale. Il ne peut donc pas interagir avec le monde et ne peut pas participer à la partie. Il est possible
-de configurer les permissions des spectateurs dans le fichier de configuration serveur du mod.
+Un spectateur est un joueur qui n'est pas participant à la partie. Il peut se connecter au serveur mais sera contraint au
+mode spectateur de Hytale. Il ne peut donc pas interagir avec le monde et ne peut pas participer à la partie.
